@@ -1,0 +1,23 @@
+{
+  "name": "@company/devtools-core",
+  "version": "1.0.0",
+  "description": "Shared auth, config, and API utilities for internal developer tooling",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "jest",
+    "lint": "eslint src/"
+  },
+  "author": "DevX Team <devx@company.internal>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "axios": "^1.6.0",
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "async-mutex": "^0.4.0",
+    "jsonwebtoken": "^9.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}
