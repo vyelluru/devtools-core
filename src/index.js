@@ -4,6 +4,7 @@ const { TokenManager } = require('./auth/tokenManager');
 const { refreshToken } = require('./auth/refresh');
 const { validateConfig, assertValidConfig } = require('./config/validator');
 const { CONFIG_SCHEMA_VERSION, buildSchema } = require('./config/schema');
+const { ApiClient } = require('./api/client');
 
 module.exports = {
   TokenManager,
@@ -12,4 +13,5 @@ module.exports = {
   assertValidConfig,
   CONFIG_SCHEMA_VERSION,
   buildSchema,
+  ApiClient,
 };
