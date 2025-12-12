@@ -17,6 +17,7 @@ class ApiClient {
     });
 
     this._attachRequestInterceptor();
+    this._attachResponseInterceptor();
   }
 
   _attachRequestInterceptor() {
@@ -27,6 +28,27 @@ class ApiClient {
       }
       return config;
     });
+  }
+
+  // Retries on 5xx or timeout with exponential back-off (KAN-5).
+  // Timeout applies per attempt — worst case with retries=2 and timeout=5s is 15s total.
+  _attachResponseInterceptor() {
+    this._client.interceptors.response.use(
+      (res) => res,
+      async (err) => {
+        const config = err.config;
+        if (!config) return Promise.reject(err);
+        config._retryCount = config._retryCount || 0;
+        const isRetryable = err.response?.status >= 500 || err.code === 'ECONNABORTED';
+        if (isRetryable && config._retryCount < this._retries) {
+          config._retryCount += 1;
+          const delay = Math.pow(2, config._retryCount) * 200;
+          await new Promise((res) => setTimeout(res, delay));
+          return this._client(config);
+        }
+        return Promise.reject(err);
+      }
+    );
   }
 
   async get(path, params = {}) {
