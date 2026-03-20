@@ -1,6 +1,7 @@
 'use strict';
 
 const jwt = require('jsonwebtoken');
+const { Mutex } = require('async-mutex');
 const { refreshToken } = require('./refresh');
 
 const REFRESH_BUFFER_SECONDS = 60;
@@ -10,6 +11,7 @@ class TokenManager {
     this._accessToken = options.accessToken || null;
     this._refreshTokenValue = options.refreshToken || null;
     this._onTokenRefreshed = options.onTokenRefreshed || null;
+    this._mutex = new Mutex();
   }
 
   async getAccessToken() {
@@ -17,7 +19,16 @@ class TokenManager {
       throw new Error('TokenManager: no access token set. Call setTokens() first.');
     }
     if (this._isExpiringSoon(this._accessToken)) {
-      await this._doRefresh();
+      // Acquire mutex to prevent concurrent refresh calls (KAN-6)
+      const release = await this._mutex.acquire();
+      try {
+        // Re-check after acquiring — another caller may have already refreshed
+        if (this._isExpiringSoon(this._accessToken)) {
+          await this._doRefresh();
+        }
+      } finally {
+        release();
+      }
     }
     return this._accessToken;
   }
